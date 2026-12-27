@@ -1,0 +1,10 @@
+{
+  "top_k": 5,
+  "cases": [
+    {
+      "question": "what is history in this book",
+      "book_name": "textbok.pdf",
+      "relevant_pages": [7]
+    }
+  ]
+}

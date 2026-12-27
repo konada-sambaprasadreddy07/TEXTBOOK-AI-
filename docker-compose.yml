@@ -1,0 +1,42 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    restart: unless-stopped
+    ports:
+      - "6335:6333"
+      - "6336:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      TEXTBOOKAI_QDRANT_URL: http://qdrant:6333
+      TEXTBOOKAI_CORS_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+    ports:
+      - "8002:8000"
+    depends_on:
+      - qdrant
+    volumes:
+      - model_cache:/home/app/.cache/huggingface
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://127.0.0.1:8002
+    restart: unless-stopped
+    ports:
+      - "5174:80"
+    depends_on:
+      - backend
+
+volumes:
+  qdrant_storage:
+    external: true
+    name: textbookai-qdrant
+  model_cache:
